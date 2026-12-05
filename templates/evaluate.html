@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<p class="eyebrow">Testing &amp; evaluation (Chapter 5.8)</p>
+<h1>Recommendation quality</h1>
+<p class="lead">Preferred category <b>{{ preferred }}</b> is treated as relevant — a practical proxy when labelled data is limited, as noted in the synopsis.</p>
+
+<div class="grid-3">
+  <div class="card"><h3>{{ metrics.precision }}</h3><p class="muted">Precision@{{ metrics.k }}</p></div>
+  <div class="card"><h3>{{ metrics.recall }}</h3><p class="muted">Recall</p></div>
+  <div class="card"><h3>{{ metrics.f1 }}</h3><p class="muted">F1</p></div>
+  <div class="card"><h3>{{ metrics.ndcg }}</h3><p class="muted">nDCG@{{ metrics.k }}</p></div>
+  <div class="card"><h3>{{ metrics.map }}</h3><p class="muted">MAP@{{ metrics.k }}</p></div>
+  <div class="card"><h3>{{ metrics.hits }}</h3><p class="muted">Hits in top {{ metrics.k }}</p></div>
+</div>
+<p><a class="btn btn-ghost" href="{{ url_for('main.fairness') }}">Fairness report</a> <a class="btn btn-ghost" href="{{ url_for('main.ranking_lab') }}">Algorithm lab</a></p>
+
+<table class="table">
+  <thead><tr><th>Job</th><th>Score</th><th>TF-IDF</th><th>LSA</th><th>BM25</th><th>Skills</th></tr></thead>
+  <tbody>
+    {% for r in recs %}
+      <tr>
+        <td>{{ r.job.title }}</td>
+        <td>{{ r.score }}</td>
+        <td>{{ r.tfidf }}</td>
+        <td>{{ r.lsa }}</td>
+        <td>{{ r.bm25 }}</td>
+        <td>{{ r.skill }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Recent recommendation log</h2>
+<table class="table">
+  <thead><tr><th>When</th><th>Job ID</th><th>Score</th><th>TF-IDF</th><th>LSA</th><th>BM25</th></tr></thead>
+  <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ log.job_id }}</td>
+        <td>{{ log.score }}</td>
+        <td>{{ log.tfidf_score }}</td>
+        <td>{{ log.lsa_score }}</td>
+        <td>{{ log.bm25_score }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">Generate recommendations once to store history.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

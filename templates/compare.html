@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Compare jobs{% endblock %}
+{% block content %}
+<p class="eyebrow">Decision support</p>
+<h1>Compare two vacancies</h1>
+<form class="card" method="get">
+  <div class="grid-2">
+    <div class="field">
+      <label>Job A</label>
+      <select name="a">
+        {% for j in jobs %}<option value="{{ j.id }}" {% if left and left.id==j.id %}selected{% endif %}>{{ j.title }} · {{ j.company }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Job B</label>
+      <select name="b">
+        {% for j in jobs %}<option value="{{ j.id }}" {% if right and right.id==j.id %}selected{% endif %}>{{ j.title }} · {{ j.company }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-primary" type="submit">Compare</button>
+</form>
+
+{% if left and right %}
+<div class="grid-2">
+  {% for job, ats in [(left, pack.left), (right, pack.right)] %}
+    <article class="card">
+      <h3>{{ job.title }}</h3>
+      <p class="muted">{{ job.company }} · {{ job.location }} · {{ job.category }}</p>
+      <p>₹{{ '{:,}'.format(job.salary_min) }} – ₹{{ '{:,}'.format(job.salary_max) }}</p>
+      <p>{{ job.experience_level }} · {{ job.min_experience }}–{{ job.max_experience }} yrs</p>
+      <p>{% for s in job.skills.split(',') %}<span class="chip">{{ s.strip() }}</span>{% endfor %}</p>
+      {% if ats %}
+        <p><b>ATS fit:</b> {{ ats.score }}</p>
+        <p>Coverage {{ ats.gap.coverage }}%</p>
+        <p>{% for s in ats.gap.matched %}<span class="chip ok">{{ s }}</span>{% endfor %}</p>
+        <p>{% for s in ats.gap.missing %}<span class="chip miss">{{ s }}</span>{% endfor %}</p>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Career guidance{% endblock %}
+{% block content %}
+<p class="eyebrow">Future-scope feature · Chapter 6.4</p>
+<h1>Career guidance</h1>
+<p class="lead">Missing skills from your top matches, implicit skills inferred from your stack, and role ladders for those categories.</p>
+
+<div class="card">
+  <h3>Your skill map</h3>
+  {% for s in skills %}<span class="chip ok">{{ s }}</span>{% else %}<p class="muted">Upload a resume first.</p>{% endfor %}
+  {% if implicit %}
+    <p class="muted">Inferred neighbours (not explicitly listed):</p>
+    {% for s in implicit %}<span class="chip gold">{{ s }}</span>{% endfor %}
+  {% endif %}
+</div>
+
+<h2>Suggested target roles</h2>
+<div class="grid-2">
+  {% for r in recs %}
+    <article class="card">
+      <h3>{{ r.job.title }}</h3>
+      <p class="muted">Match {{ r.score }} · {{ r.job.company }}</p>
+    </article>
+  {% endfor %}
+</div>
+
+<h2>Role ladders</h2>
+<div class="grid-2">
+  {% for cat, steps in ladders.items() %}
+    <article class="card">
+      <h3>{{ cat }}</h3>
+      <p>{% for step in steps %}<span class="chip">{{ step }}</span>{% endfor %}</p>
+    </article>
+  {% endfor %}
+</div>
+
+<h2>Upskill plan</h2>
+{% for g in guidance %}
+  <article class="card" style="margin-bottom:12px">
+    <h3>{{ g.skill }}</h3>
+    <p>{{ g.why }}</p>
+    {% for res in g.resources %}<p><a href="{{ res.url }}" target="_blank" rel="noopener">{{ res.title }}</a></p>{% endfor %}
+  </article>
+{% else %}
+  <p class="muted">No gaps found against your current top matches.</p>
+{% endfor %}
+{% endblock %}

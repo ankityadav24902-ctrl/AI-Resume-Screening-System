@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">NIIST · AIML Major Project 2026 · RGPV</p>
+    <h1>AI job matching that ranks by skills, not just keywords.</h1>
+    <p class="lead">
+      Upload a resume. JobLens extracts skills with NLP, vectorises text with TF-IDF,
+      adds LSA semantics and BM25 retrieval, then hybrid-ranks vacancies with
+      preferences, skill-gap coverage and collaborative signals.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create profile</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.jobs') }}">Browse {{ meta.job_count }} jobs</a>
+      <a class="btn btn-teal" href="{{ url_for('main.about') }}">See architecture</a>
+    </div>
+  </div>
+  <aside class="hero-card">
+    <h3>How matching works</h3>
+    <p>Resume → preprocess → TF-IDF + LSA + BM25 → cosine similarity → hybrid rank → skill-gap + fairness checks.</p>
+    <div class="stat-row">
+      <div class="stat"><b>{{ meta.job_count }}</b>listings</div>
+      <div class="stat"><b>8</b>synopsis modules</div>
+      <div class="stat"><b>6</b>score signals</div>
+    </div>
+  </aside>
+</section>
+
+<section class="pipeline">
+  <div><b>01</b><span>Resume parse</span></div>
+  <div><b>02</b><span>TF-IDF + LSA</span></div>
+  <div><b>03</b><span>BM25 retrieve</span></div>
+  <div><b>04</b><span>Hybrid rank</span></div>
+  <div><b>05</b><span>Skill gap</span></div>
+</section>
+
+<h2 class="serif">Synopsis modules — implemented</h2>
+<div class="grid-3">
+  <article class="card"><h3>1. Profile</h3><p class="muted">Education, skills, experience, salary, location and employment-type preferences.</p></article>
+  <article class="card"><h3>2. Resume NLP</h3><p class="muted">PDF/DOCX/TXT extraction, sections, implicit skills, ATS hygiene score.</p></article>
+  <article class="card"><h3>3. Job dataset</h3><p class="muted">Curated Indian-market listings plus admin CSV import.</p></article>
+  <article class="card"><h3>4. Preprocess + TF-IDF</h3><p class="muted">Cleaning, stemming, n-grams, synonym expansion, sublinear TF-IDF.</p></article>
+  <article class="card"><h3>5. Rank + filter</h3><p class="muted">Cosine similarity, LSA, BM25, tunable hybrid weights, category/location/level filters.</p></article>
+  <article class="card"><h3>6. Skill gap + eval</h3><p class="muted">Missing skills, learning paths, Precision@K, NDCG, MAP, ranking lab.</p></article>
+</div>
+
+<h2 class="serif">In-demand skills in this dataset</h2>
+<div class="card">
+  {% for s in market.skills[:12] %}
+    <span class="chip gold">{{ s.name }} · {{ s.count }}</span>
+  {% endfor %}
+  <p><a href="{{ url_for('main.insights') }}">Open market insights →</a></p>
+</div>
+{% endblock %}

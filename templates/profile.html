@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<p class="eyebrow">User profile module</p>
+<h1>Your professional profile</h1>
+<form method="post" class="card">
+  <div class="grid-2">
+    <div class="field"><label>Name</label><input name="name" value="{{ current_user.name }}" required></div>
+    <div class="field"><label>Education</label><input name="education" value="{{ current_user.education }}" placeholder="B.Tech AIML"></div>
+    <div class="field"><label>Experience (years)</label><input type="number" step="0.5" min="0" name="experience_years" value="{{ current_user.experience_years }}"></div>
+    <div class="field"><label>Expected salary (INR / year)</label><input type="number" name="expected_salary" value="{{ current_user.expected_salary }}"></div>
+    <div class="field">
+      <label>Preferred category</label>
+      <select name="preferred_category">
+        <option value="">Any</option>
+        {% for c in meta.categories %}
+          <option value="{{ c }}" {% if current_user.preferred_category==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Preferred location</label>
+      <select name="preferred_location">
+        <option value="">Any</option>
+        {% for loc in meta.locations %}
+          <option value="{{ loc }}" {% if current_user.preferred_location==loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Employment type</label>
+      <select name="employment_type">
+        <option value="">Any</option>
+        {% for t in meta.types %}
+          <option value="{{ t }}" {% if current_user.employment_type==t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Skills (comma separated)</label>
+    <textarea name="skills" list="skill-hints" placeholder="python, machine learning, sql">{{ current_user.skills }}</textarea>
+    <p class="small muted">Catalogue includes {{ skill_hints|length }} canonical skills with synonyms (sklearn → scikit-learn, k8s → kubernetes).</p>
+  </div>
+  <button class="btn btn-primary" type="submit">Save and recommend</button>
+</form>
+{% endblock %}

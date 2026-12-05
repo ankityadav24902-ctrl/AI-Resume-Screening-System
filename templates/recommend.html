@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Recommendations{% endblock %}
+{% block content %}
+<p class="eyebrow">Recommendation + ranking module</p>
+<h1>Personalised job ranking</h1>
+<p class="lead">Hybrid score blends TF-IDF cosine, LSA semantics, BM25, skill coverage, preferences and collaborative saves. Drag the weights for the viva demo.</p>
+
+<form class="card" method="get">
+  <div class="grid-3">
+    <div class="field">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All</option>
+        {% for c in meta.categories %}<option value="{{ c }}" {% if filters.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Location</label>
+      <select name="location">
+        <option value="">All</option>
+        {% for loc in meta.locations %}<option value="{{ loc }}" {% if filters.location==loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Level</label>
+      <select name="experience_level">
+        <option value="">All</option>
+        {% for lv in meta.levels %}<option value="{{ lv }}" {% if filters.experience_level==lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Employment type</label>
+      <select name="employment_type">
+        <option value="">All</option>
+        {% for t in meta.types %}<option value="{{ t }}" {% if filters.employment_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Minimum score</label>
+      <input name="min_score" value="{{ filters.min_score }}" placeholder="e.g. 25">
+    </div>
+    <div class="field">
+      <label>Remote</label>
+      <select name="remote">
+        <option value="">Any</option>
+        <option value="1" {% if filters.remote %}selected{% endif %}>Remote only</option>
+      </select>
+    </div>
+  </div>
+  <p class="small muted">Hybrid weights (they are normalised automatically)</p>
+  <div class="weight-grid">
+    {% for key, val in weights.items() %}
+      <div class="field"><label>{{ key }}</label><input type="number" step="0.01" min="0" name="w_{{ key }}" value="{{ '%.2f'|format(val) }}"></div>
+    {% endfor %}
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit">Re-rank</button>
+    <a class="btn btn-ghost" href="{{ url_for('main.recommend_csv', **request.args) }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.ranking_lab') }}">Compare algorithms</a>
+  </div>
+</form>
+
+<div class="grid-3">
+  <div class="card"><h3>{{ metrics.precision }}</h3><p class="muted">Precision@{{ metrics.k }}</p></div>
+  <div class="card"><h3>{{ metrics.ndcg }}</h3><p class="muted">nDCG@{{ metrics.k }}</p></div>
+  <div class="card"><h3>{{ metrics.f1 }}</h3><p class="muted">F1 (preferred category)</p></div>
+</div>
+
+{% for r in recs %}
+  <article class="card job-row" style="margin-bottom:12px">
+    <div>
+      <h3><a href="{{ url_for('main.job_detail', job_id=r.job.id) }}">{{ r.job.title }}</a></h3>
+      <p class="job-meta">{{ r.job.company }} · {{ r.job.location }} · {{ r.job.category }} · ₹{{ '{:,}'.format(r.job.salary_max) }}</p>
+      <p class="muted small">{{ r.explanation }}</p>
+      <p class="muted small">TF-IDF {{ r.tfidf }} · LSA {{ r.lsa }} · BM25 {{ r.bm25 }} · Skills {{ r.skill }} · Pref {{ r.preference }} · Collab {{ r.collab }}</p>
+      {% for t in r.overlap_terms[:6] %}<span class="chip gold">{{ t }}</span>{% endfor %}
+      {% for s in r.gap.missing[:4] %}<span class="chip miss">{{ s }}</span>{% endfor %}
+    </div>
+    <div>
+      <div class="score">{{ r.score }}</div>
+      <p><a href="{{ url_for('main.skill_gap_page', job_id=r.job.id) }}">Gap</a></p>
+    </div>
+  </article>
+{% else %}
+  <p>No matches for these filters. Relax location, category or minimum score.</p>
+{% endfor %}
+{% endblock %}

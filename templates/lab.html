@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Ranking lab{% endblock %}
+{% block content %}
+<p class="eyebrow">Ablation study</p>
+<h1>Compare ranking methods</h1>
+<p class="lead">Same profile, five rankers. Overlap with hybrid shows how much each signal agrees with the full model.</p>
+<div class="grid-3">
+  {% for method, frac in comparison.overlap_with_hybrid.items() %}
+    <div class="card"><h3>{{ frac }}</h3><p class="muted">{{ method }} ∩ hybrid @8</p></div>
+  {% endfor %}
+</div>
+{% for method, rows in comparison.tables.items() %}
+  <h2>{{ method|upper }}</h2>
+  <table class="table">
+    <thead><tr><th>#</th><th>Job</th><th>Company</th><th>Hybrid</th><th>This signal</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="{{ url_for('main.job_detail', job_id=r.job.id) }}">{{ r.job.title }}</a></td>
+          <td>{{ r.job.company }}</td>
+          <td>{{ r.score }}</td>
+          <td>
+            {% if method == 'tfidf' %}{{ r.tfidf }}
+            {% elif method == 'lsa' %}{{ r.lsa }}
+            {% elif method == 'bm25' %}{{ r.bm25 }}
+            {% elif method == 'skill' %}{{ r.skill }}
+            {% else %}{{ r.score }}{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endfor %}
+{% endblock %}

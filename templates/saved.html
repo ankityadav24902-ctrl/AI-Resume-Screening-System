@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Saved{% endblock %}
+{% block content %}
+<p class="eyebrow">Hybrid signal</p>
+<h1>Saved jobs & applications</h1>
+<p class="lead">Saves and applies feed a light collaborative boost into ranking for similar users.</p>
+{% for job in jobs %}
+  <article class="card" style="margin-bottom:12px">
+    <h3><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+    <p class="muted">{{ job.company }} · {{ job.location }} {% if job.id in apps %}· Applied{% endif %}</p>
+  </article>
+{% else %}
+  <p>No saved jobs yet.</p>
+{% endfor %}
+{% endblock %}

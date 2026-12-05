@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Resume{% endblock %}
+{% block content %}
+<p class="eyebrow">Resume processing module</p>
+<h1>Upload resume</h1>
+<p class="lead">PDF, DOCX or TXT (max 5 MB). We extract sections, skills, implicit neighbours, education, experience and an ATS hygiene score.</p>
+<form method="post" enctype="multipart/form-data" class="card">
+  <div class="field">
+    <label>Resume file</label>
+    <input type="file" name="resume" accept=".pdf,.docx,.txt" required>
+    <p class="muted" data-file-name>{{ current_user.resume_filename or "No file selected" }}</p>
+  </div>
+  <button class="btn btn-primary" type="submit">Extract skills</button>
+  <p class="small muted">Try <code>data/sample_resume.txt</code> from the project folder.</p>
+</form>
+{% if parsed %}
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Extracted snapshot</h3>
+      <p><b>Education:</b> {{ parsed.education or "—" }} · <b>Experience:</b> {{ parsed.experience_years }} years</p>
+      <p><b>Email:</b> {{ parsed.email or "—" }} · <b>Phone:</b> {{ parsed.phone or "—" }}</p>
+      <p>{% for s in parsed.skills %}<span class="chip ok">{{ s }}</span>{% endfor %}</p>
+      {% if parsed.implicit_skills %}
+        <p class="muted">Implicit skills (inferred):</p>
+        {% for s in parsed.implicit_skills %}<span class="chip gold">{{ s }}</span>{% endfor %}
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3>ATS hygiene {{ parsed.ats.score }}</h3>
+      {% for k, v in parsed.ats.checks.items() %}
+        <p class="small">{% if v %}✓{% else %}○{% endif %} {{ k.replace('_', ' ') }}</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% if parsed.projects %}
+    <div class="card" style="margin-top:16px">
+      <h3>Projects</h3>
+      <ul>{% for p in parsed.projects %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+{% endif %}
+{% if current_user.resume_text %}
+  <div class="card" style="margin-top:16px">
+    <h3>Stored resume text</h3>
+    <p class="muted">{{ current_user.resume_text[:900] }}{% if current_user.resume_text|length > 900 %}…{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<p class="eyebrow">Candidate workspace</p>
+<h1>Hello, {{ current_user.name.split()[0] }}.</h1>
+<p class="lead">Your profile feeds TF-IDF, LSA, BM25 and skill-gap ranking. Keep the resume current for better scores.</p>
+
+<div class="grid-3">
+  <div class="card"><h3>{{ recs|length }}</h3><p class="muted">Top matches ready</p></div>
+  <div class="card"><h3>{{ saved }}</h3><p class="muted">Saved jobs</p></div>
+  <div class="card"><h3>{{ apps }}</h3><p class="muted">Tracked applications</p></div>
+</div>
+
+<div class="btn-row">
+  <a class="btn btn-primary" href="{{ url_for('main.recommend') }}">Get recommendations</a>
+  <a class="btn btn-ghost" href="{{ url_for('main.resume') }}">Upload resume</a>
+  <a class="btn btn-ghost" href="{{ url_for('main.profile') }}">Edit profile</a>
+  <a class="btn btn-teal" href="{{ url_for('main.ranking_lab') }}">Ranking lab</a>
+</div>
+
+<h2>Detected skills</h2>
+<p>
+  {% for s in skills %}<span class="chip">{{ s }}</span>{% else %}<span class="muted">Add skills on your profile.</span>{% endfor %}
+</p>
+
+<h2>Preview matches</h2>
+{% for r in recs %}
+  <article class="card job-row" style="margin-bottom:12px">
+    <div>
+      <h3><a href="{{ url_for('main.job_detail', job_id=r.job.id) }}">{{ r.job.title }}</a></h3>
+      <p class="job-meta">{{ r.job.company }} · {{ r.job.location }} · {{ r.job.category }}</p>
+      <p class="small muted">{{ r.explanation }}</p>
+      {% for t in r.overlap_terms[:6] %}<span class="chip gold">{{ t }}</span>{% endfor %}
+    </div>
+    <div class="score">{{ r.score }}</div>
+  </article>
+{% else %}
+  <p class="muted">Complete your profile or upload a resume to generate matches.</p>
+{% endfor %}
+{% endblock %}

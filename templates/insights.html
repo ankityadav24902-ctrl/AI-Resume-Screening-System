@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Market insights{% endblock %}
+{% block content %}
+<p class="eyebrow">Dataset intelligence</p>
+<h1>Job market snapshot</h1>
+<p class="lead">{{ market.jobs }} listings in this prototype · {{ market.remote_pct }}% remote. Built from the prepared dataset (synopsis 5.3), not live portals.</p>
+
+<div class="grid-2">
+  <article class="card">
+    <h3>Skill demand</h3>
+    {% for s in market.skills %}
+      <p class="small">{{ s.name }} <b>{{ s.count }}</b></p>
+      <div class="bar"><span style="width:{{ s.pct }}%"></span></div>
+    {% endfor %}
+  </article>
+  <article class="card">
+    <h3>Categories &amp; salary ceiling (avg max CTC)</h3>
+    {% for row in market.salary %}
+      <p>{{ row.name }} · ₹{{ '{:,}'.format(row.avg) }} <span class="muted">(peak ₹{{ '{:,}'.format(row.max) }})</span></p>
+    {% endfor %}
+    <h3>Locations</h3>
+    {% for loc in market.locations %}
+      <span class="chip">{{ loc.name }} {{ loc.count }}</span>
+    {% endfor %}
+  </article>
+</div>
+{% endblock %}

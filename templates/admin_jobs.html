@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<p class="eyebrow">Job dataset management</p>
+<h1>Admin · {{ jobs|length }} jobs · {{ users }} users</h1>
+<form method="post" class="card">
+  <div class="grid-2">
+    <div class="field"><label>Title</label><input name="title" required></div>
+    <div class="field"><label>Company</label><input name="company" required></div>
+    <div class="field"><label>Location</label><input name="location" value="Bhopal"></div>
+    <div class="field"><label>Category</label><input name="category" value="AI/ML"></div>
+    <div class="field"><label>Employment type</label><input name="employment_type" value="Full-time"></div>
+    <div class="field"><label>Experience level</label><input name="experience_level" value="Entry"></div>
+    <div class="field"><label>Min exp</label><input name="min_experience" type="number" value="0"></div>
+    <div class="field"><label>Max exp</label><input name="max_experience" type="number" value="3"></div>
+    <div class="field"><label>Salary min</label><input name="salary_min" type="number" value="300000"></div>
+    <div class="field"><label>Salary max</label><input name="salary_max" type="number" value="600000"></div>
+    <div class="field"><label>Skills</label><input name="skills" placeholder="python, nlp, sql"></div>
+    <div class="field"><label>Qualifications</label><input name="qualifications" value="B.Tech"></div>
+  </div>
+  <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+  <label><input type="checkbox" name="remote"> Remote</label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Add listing</button></div>
+</form>
+
+<form class="card" method="post" action="{{ url_for('admin.import_csv') }}" enctype="multipart/form-data" style="margin-top:16px">
+  <h3>Import CSV</h3>
+  <p class="muted">Columns: title, company, location, category, skills, description, employment_type, experience_level, qualifications, remote</p>
+  <input type="file" name="csv" accept=".csv" required>
+  <div class="btn-row"><button class="btn btn-teal" type="submit">Import</button></div>
+</form>
+
+<table class="table">
+  <thead><tr><th>ID</th><th>Title</th><th>Company</th><th>Location</th><th></th></tr></thead>
+  <tbody>
+    {% for job in jobs %}
+      <tr>
+        <td>{{ job.id }}</td>
+        <td>{{ job.title }}</td>
+        <td>{{ job.company }}</td>
+        <td>{{ job.location }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.delete_job', job_id=job.id) }}" onsubmit="return confirm('Delete this listing?')">
+            <button class="btn btn-ghost" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,19 @@
+ANKIT KUMAR YADAV
+B.Tech Artificial Intelligence and Machine Learning
+NRI Institute of Information Science & Technology, Bhopal
+Email: ankit@example.com
+
+OBJECTIVE
+Seeking an entry-level AI/ML or Python developer role focused on NLP and recommendation systems.
+
+SKILLS
+Python, Flask, SQL, Pandas, NumPy, scikit-learn, Machine Learning, NLP, Git, HTML, CSS, JavaScript
+
+PROJECTS
+AI Based Job Recommendation System: TF-IDF vectorisation, cosine similarity, resume parsing, skill-gap analysis.
+
+EDUCATION
+B.Tech AIML, RGPV, 2023-2027
+
+EXPERIENCE
+0 years full-time. Academic projects and internship-style coursework.

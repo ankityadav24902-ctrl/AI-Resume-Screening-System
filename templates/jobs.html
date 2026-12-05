@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<p class="eyebrow">Job dataset module</p>
+<h1>Explore vacancies</h1>
+<form class="card" method="get">
+  <div class="grid-2">
+    <div class="field"><label>Search</label><input name="q" value="{{ q }}" placeholder="python, analyst, bhopal"></div>
+    <div class="field">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All</option>
+        {% for c in meta.categories %}<option value="{{ c }}" {% if filters.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Location</label>
+      <select name="location">
+        <option value="">All</option>
+        {% for loc in meta.locations %}<option value="{{ loc }}" {% if filters.location==loc %}selected{% endif %}>{{ loc }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Experience</label>
+      <select name="experience_level">
+        <option value="">All</option>
+        {% for lv in meta.levels %}<option value="{{ lv }}" {% if filters.experience_level==lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <label><input type="checkbox" name="remote" value="1" {% if filters.remote %}checked{% endif %}> Remote only</label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Filter</button></div>
+</form>
+
+<p class="muted">{{ jobs|length }} listings</p>
+{% for job in jobs %}
+  <article class="card" style="margin-bottom:12px">
+    <h3><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+    <p class="job-meta">{{ job.company }} · {{ job.location }} · {{ job.category }} · {{ job.experience_level }}
+      {% if job.remote %}<span class="chip">Remote</span>{% endif %}
+    </p>
+    <p>{{ job.description[:180] }}…</p>
+    {% for s in job.skills.split(',')[:6] %}<span class="chip">{{ s.strip() }}</span>{% endfor %}
+  </article>
+{% endfor %}
+{% endblock %}

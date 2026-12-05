@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Skill gap{% endblock %}
+{% block content %}
+<p class="eyebrow">Skill gap analysis module</p>
+<h1>{{ job.title }} at {{ job.company }}</h1>
+<p>Skill coverage: <b>{{ gap.coverage }}%</b> ({{ gap.matched|length }}/{{ gap.required_count }})</p>
+<div class="progress"><span style="width:{{ gap.coverage }}%"></span></div>
+
+<div class="grid-2" style="margin-top:20px">
+  <div class="card">
+    <h3>You already have</h3>
+    {% for s in gap.matched %}<span class="chip ok">{{ s }}</span>{% else %}<p class="muted">No overlapping skills detected.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3>Learn next</h3>
+    {% for s in gap.missing %}<span class="chip miss">{{ s }}</span>{% else %}<p class="muted">No missing skills for this listing.</p>{% endfor %}
+  </div>
+</div>
+
+<h2>Career guidance</h2>
+{% for g in guidance %}
+  <article class="card" style="margin-bottom:12px">
+    <h3>{{ g.skill }}</h3>
+    <p>{{ g.why }}</p>
+    {% for res in g.resources %}
+      <p><a href="{{ res.url }}" target="_blank" rel="noopener">{{ res.title }}</a></p>
+    {% endfor %}
+  </article>
+{% endfor %}
+{% endblock %}

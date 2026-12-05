@@ -1,0 +1,3 @@
+title,company,location,category,skills,description,employment_type,experience_level,qualifications,remote
+Junior NLP Analyst,TextNorth,Bhopal,AI/ML,"python, nlp, scikit-learn, sql",Analyse resumes and job descriptions with classical NLP.,Full-time,Entry,B.Tech AIML,false
+React Intern,CampusWeb,Remote,Web Development,"javascript, react, html, css",Build dashboard widgets for an internal hiring tool.,Internship,Intern,B.Tech,true

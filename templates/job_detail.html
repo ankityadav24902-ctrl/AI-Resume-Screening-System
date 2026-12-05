@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ job.category }}</p>
+<div class="job-row">
+  <div>
+    <h1>{{ job.title }}</h1>
+    <p class="job-meta">{{ job.company }} · {{ job.location }} · {{ job.employment_type }} · {{ job.experience_level }}
+      ({{ job.min_experience }}–{{ job.max_experience }} yrs)
+      {% if job.remote %}<span class="chip">Remote</span>{% endif %}
+    </p>
+  </div>
+  {% if match %}<div class="score">{{ match.score }}</div>{% endif %}
+</div>
+
+<div class="grid-2">
+  <article class="card">
+    <h3>Role</h3>
+    <p>{{ job.description }}</p>
+    <p><b>Qualifications:</b> {{ job.qualifications }}</p>
+    <p><b>Salary:</b> ₹{{ '{:,}'.format(job.salary_min) }} – ₹{{ '{:,}'.format(job.salary_max) }}</p>
+    <p>{% for s in job.skills.split(',') %}<span class="chip">{{ s.strip() }}</span>{% endfor %}</p>
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('main.save_job', job_id=job.id) }}" style="display:inline">
+        <button class="btn btn-ghost" type="submit">{% if saved %}Saved{% else %}Save job{% endif %}</button>
+      </form>
+      <form method="post" action="{{ url_for('main.apply_job', job_id=job.id) }}" style="display:inline">
+        <button class="btn btn-primary" type="submit">{% if applied %}Applied{% else %}Apply + draft letter{% endif %}</button>
+      </form>
+      <a class="btn btn-ghost" href="{{ url_for('main.compare_jobs', a=job.id) }}">Compare</a>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Why this match</h3>
+    {% if gap %}
+      <p>Skill coverage {{ gap.coverage }}%</p>
+      <div class="progress"><span style="width:{{ gap.coverage }}%"></span></div>
+      <p>{% for s in gap.matched %}<span class="chip ok">{{ s }}</span>{% endfor %}</p>
+      <p>{% for s in gap.missing %}<span class="chip miss">{{ s }}</span>{% endfor %}</p>
+      {% if match %}
+        <p class="muted small">{{ match.explanation }}</p>
+        <p class="muted">TF-IDF {{ match.tfidf }} · LSA {{ match.lsa }} · BM25 {{ match.bm25 }} · Skills {{ match.skill }} · Pref {{ match.preference }}</p>
+        <p>{% for t in match.overlap_terms %}<span class="chip gold">{{ t }}</span>{% endfor %}</p>
+      {% endif %}
+      {% if ats %}<p><b>ATS vs this JD:</b> {{ ats.score }} / 100</p>{% endif %}
+      <a class="btn btn-teal" href="{{ url_for('main.skill_gap_page', job_id=job.id) }}">Full gap analysis</a>
+    {% else %}
+      <p class="muted">Login and add a profile to see personalised gap analysis.</p>
+    {% endif %}
+  </article>
+</div>
+
+{% if letter %}
+  <article class="card" style="margin-top:16px">
+    <h3>Cover letter draft</h3>
+    <button class="btn btn-ghost" type="button" data-copy="#letter">Copy</button>
+    <pre class="mono" id="letter">{{ letter }}</pre>
+  </article>
+{% endif %}
+
+<div class="grid-2" style="margin-top:16px">
+  <article class="card">
+    <h3>Interview pack</h3>
+    <p class="muted">Generated from this job description.</p>
+    <h4>Technical</h4>
+    <ul>{% for q in pack.technical %}<li>{{ q }}</li>{% endfor %}</ul>
+    <h4>Behavioural</h4>
+    <ul>{% for q in pack.behavioural %}<li>{{ q }}</li>{% endfor %}</ul>
+  </article>
+  <article class="card">
+    <h3>Career ladder · {{ job.category }}</h3>
+    <p>{% for step in ladder %}<span class="chip">{{ step }}</span>{% endfor %}</p>
+    <h4>Prep for missing skills</h4>
+    <ul>{% for p in pack.prep %}<li>{{ p }}</li>{% endfor %}</ul>
+  </article>
+</div>
+
+<h2>Similar roles</h2>
+<div class="grid-2">
+  {% for s in similar %}
+    <a class="card" href="{{ url_for('main.job_detail', job_id=s.id) }}"><h3>{{ s.title }}</h3><p class="muted">{{ s.company }} · {{ s.location }}</p></a>
+  {% endfor %}
+</div>
+{% endblock %}

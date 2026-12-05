@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block shell %}
+<div class="auth-screen">
+  <section class="auth-visual">
+    <p class="eyebrow light">JobLens AI · New candidate</p>
+    <h1>Build a profile the ranker can actually read.</h1>
+    <p class="auth-lead">Add education, skills and a resume. The pipeline extracts terms, expands synonyms, and ranks Indian-market roles against your profile.</p>
+    <ol class="auth-steps">
+      <li><b>01</b><span>Create your account</span></li>
+      <li><b>02</b><span>Fill skills, location and salary</span></li>
+      <li><b>03</b><span>Upload a resume and open matches</span></li>
+    </ol>
+  </section>
+
+  <section class="auth-panel">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <p class="eyebrow">Get started</p>
+    <h2>Create your account</h2>
+    <p class="muted">Takes a minute. You land on the profile page next.</p>
+    <form method="post" class="auth-form" autocomplete="on">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" placeholder="Ankit Kumar Yadav" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="you@college.edu" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" type="password" name="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required>
+          <button class="ghost-eye" type="button" data-toggle-password="#password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </section>
+</div>
+{% endblock %}

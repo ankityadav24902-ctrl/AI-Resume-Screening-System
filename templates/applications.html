@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<p class="eyebrow">Application tracker</p>
+<h1>Your pipeline</h1>
+<p class="lead">Demo applies are stored locally with an auto-drafted cover letter. Update status as you move through interviews.</p>
+{% for row, job in items %}
+  <article class="card" style="margin-bottom:14px">
+    <h3><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+    <p class="muted">{{ job.company }} · {{ job.location }} · {{ row.created_at.strftime('%Y-%m-%d') }}</p>
+    <form method="post" action="{{ url_for('main.update_application', app_id=row.id) }}">
+      <div class="grid-2">
+        <div class="field">
+          <label>Status</label>
+          <select name="status">
+            {% for st in ['Applied', 'Shortlisted', 'Interview', 'Offer', 'Rejected', 'Withdrawn'] %}
+              <option value="{{ st }}" {% if row.status==st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <input name="notes" value="{{ row.notes or '' }}" placeholder="Recruiter name, round, date">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+    {% if row.cover_letter %}
+      <details><summary>Cover letter</summary><pre class="mono">{{ row.cover_letter }}</pre></details>
+    {% endif %}
+  </article>
+{% else %}
+  <p>No applications yet. Open a job and use Apply.</p>
+{% endfor %}
+{% endblock %}

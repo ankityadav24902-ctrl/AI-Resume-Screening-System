@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Fairness{% endblock %}
+{% block content %}
+<p class="eyebrow">Chapter 6.4 · Köchling &amp; Wehner / Wilson &amp; Caliskan</p>
+<h1>Fairness evaluation</h1>
+<p class="lead">{{ report.note }}</p>
+
+<div class="grid-2">
+  <article class="card">
+    <h3>Signals used</h3>
+    <ul>{% for s in report.signals %}<li>{{ s }}</li>{% endfor %}</ul>
+    <h3>Signals excluded</h3>
+    {% for s in report.excluded %}<span class="chip miss">{{ s }}</span>{% endfor %}
+  </article>
+  <article class="card">
+    <h3>Location score spread</h3>
+    <p>Max − min average score across cities: <b>{{ report.spread }}</b></p>
+    <table class="table">
+      <thead><tr><th>Location</th><th>n</th><th>Avg</th><th>Max</th></tr></thead>
+      <tbody>
+        {% for g in report.groups %}
+          <tr><td>{{ g.name }}</td><td>{{ g.n }}</td><td>{{ g.avg }}</td><td>{{ g.max }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</div>
+
+<h2>By experience level</h2>
+<table class="table">
+  <thead><tr><th>Level</th><th>n</th><th>Avg score</th><th>Max</th></tr></thead>
+  <tbody>
+    {% for g in report.levels %}
+      <tr><td>{{ g.name }}</td><td>{{ g.n }}</td><td>{{ g.avg }}</td><td>{{ g.max }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

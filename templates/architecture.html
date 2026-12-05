@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Architecture{% endblock %}
+{% block content %}
+<p class="eyebrow">Chapter 4 · System design</p>
+<h1>Proposed system architecture</h1>
+<p class="lead">Layered web prototype: presentation (HTML/CSS/JS), application (Flask modules), data (SQLite). Matches the synopsis stack exactly, then adds BM25, LSA, hybrid ranking and fairness.</p>
+
+<div class="arch">
+  <article class="card"><h3>Presentation</h3><p class="muted">Home, profile, resume, jobs, ranked list, job detail, skill-gap, career, lab, fairness, tracker, admin.</p></article>
+  <article class="card"><h3>Application</h3><p class="muted">Auth, parser, preprocess, skill catalogue, recommendation engine, coaching, insights.</p></article>
+  <article class="card"><h3>Recommendation</h3><p class="muted">TF-IDF · cosine · TruncatedSVD LSA · BM25 · skill Jaccard · preferences · collab boost.</p></article>
+  <article class="card"><h3>Data</h3><p class="muted">User, Job, SavedJob, Application, RecommendationLog on SQLite.</p></article>
+</div>
+
+<h2>Default hybrid weights</h2>
+<div class="grid-3">
+  {% for k, v in weights.items() %}
+    <div class="card"><h3>{{ '%.0f'|format(v * 100) }}%</h3><p class="muted">{{ k }}</p></div>
+  {% endfor %}
+</div>
+
+<h2>Data flow</h2>
+<ol>
+  <li>Candidate enters profile or uploads a resume (PDF/DOCX/TXT).</li>
+  <li>Text is cleaned, tokenised and expanded with skill synonyms.</li>
+  <li>Job corpus is vectorised once and cached.</li>
+  <li>TF-IDF cosine, LSA cosine and BM25 scores are computed.</li>
+  <li>Skill coverage, location/salary/type preferences and similar-user saves are blended.</li>
+  <li>Filters apply; results are ranked and logged for evaluation.</li>
+</ol>
+
+<h2>Why this is more than keyword search</h2>
+<p class="muted">Synonyms map “sklearn” to scikit-learn, LSA captures latent topics, BM25 rewards rare discriminative terms, and implicit skills infer pandas from python+ML. The ranking lab shows how each method disagrees — useful for the viva.</p>
+{% endblock %}
